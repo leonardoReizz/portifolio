@@ -104,7 +104,7 @@
   }
 
   /* =========================================================
-     Conteúdo a partir de os/data.js
+     Conteúdo a partir de data.js
      ========================================================= */
   const initials = (t) => { const p = t.split(/\s+/); return p.length > 1 ? p[0][0] + p[1][0] : t.slice(0, 2); };
 
