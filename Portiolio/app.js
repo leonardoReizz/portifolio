@@ -25,6 +25,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const C = P.contact || {};
+  const CASES = window.CASES || {};
   const EMAIL = C.email || 'amarantee.reis@gmail.com';
   const LABELS = { home: 'Início', experiencia: 'Experiência', contato: 'Contato' };
 
@@ -115,9 +116,20 @@
   $('.principles').innerHTML = (P.principles || []).map(([t, d], i) =>
     `<li class="principle"><span>${pad(i + 1)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('');
 
+  // casos: lista plana (empresa → projetos) na ordem da timeline
+  const caseList = [];
+  (P.experience || []).filter((e) => !e.edu).forEach((e) => {
+    if (e.slug && CASES[e.slug]) caseList.push({ slug: e.slug, name: e.org, role: e.role, when: e.when, links: e.links || [], jobs: e.jobs || [], data: CASES[e.slug] });
+    (e.jobs || []).forEach((j) => {
+      if (j.slug && CASES[j.slug]) caseList.push({ slug: j.slug, name: j.name, role: e.org, when: j.when || e.when, links: j.url ? [[j.label || j.url, j.url]] : [], jobs: [], parent: e, data: CASES[j.slug] });
+    });
+  });
+  const findCase = (slug) => caseList.find((c) => c.slug === slug);
+  const caseHref = (slug) => `#/experiencia/${slug}`;
+
   // trajetória (home): empresas da experiência
   const work = (P.experience || []).filter((e) => !e.edu);
-  $('[data-rows="work"]').innerHTML = work.map((e, i) => `<a class="row" href="#/experiencia" data-cursor="Ver">
+  $('[data-rows="work"]').innerHTML = work.map((e, i) => `<a class="row" href="${findCase(e.slug) ? caseHref(e.slug) : '#/experiencia'}" data-cursor="${findCase(e.slug) ? 'Ver case' : 'Ver'}">
       <span class="row-num">${pad(i + 1)}</span><span class="row-title">${esc(e.org)}</span>
       <span class="row-kind">${esc(e.role)}</span><span class="row-year">${esc(e.when)}</span>
       <span class="row-arrow" aria-hidden="true"><i>→</i></span></a>`).join('');
@@ -127,9 +139,13 @@
 
   // timeline
   const tlItem = (e) => `<li class="tl-item"><span class="tl-dot" aria-hidden="true"></span>
-    <p class="tl-when">${esc(e.when)}</p><h3>${esc(e.org)}</h3><p class="tl-role">${esc(e.role)}</p><p class="tl-desc">${esc(e.desc)}</p>${(e.links || []).length ? `<p class="tl-links">${e.links.map(([l, u]) =>
+    <p class="tl-when">${esc(e.when)}</p><h3>${esc(e.org)}</h3><p class="tl-role">${esc(e.role)}</p><p class="tl-desc">${esc(e.desc)}</p>${findCase(e.slug) ? `<a class="tl-case" href="${caseHref(e.slug)}" data-cursor="Ver case"><span class="roll" data-text="Ver estudo de caso"><span>Ver estudo de caso</span></span><i aria-hidden="true">→</i></a>` : ''}${(e.links || []).length ? `<p class="tl-links">${e.links.map(([l, u]) =>
       `<a href="${esc(u)}" target="_blank" rel="noopener" data-cursor="Abrir"><span class="roll" data-text="${esc(l)}"><span>${esc(l)}</span></span> <i aria-hidden="true">↗</i></a>`).join('')}</p>` : ''}${(e.jobs || []).length ? `<ul class="tl-jobs">${e.jobs.map((j) => {
       const inner = `${j.when ? `<span class="tl-jobs-when">${esc(j.when)}</span>` : ''}<span class="tl-jobs-name">${esc(j.name)}${j.url ? ' <i aria-hidden="true">↗</i>' : ''}</span>${j.tag ? `<span class="tl-jobs-tag">${esc(j.tag)}</span>` : `<span class="tl-jobs-url">${esc(j.label || '')}</span>`}<span class="tl-jobs-desc">${esc(j.desc)}</span>`;
+      if (findCase(j.slug)) {
+        const caseInner = inner.replace(/<span class="tl-jobs-url">[^<]*<\/span>/, '<span class="tl-jobs-url is-case">Estudo de caso →</span>').replace(' <i aria-hidden="true">↗</i>', '');
+        return `<li><a class="tl-job" href="${caseHref(j.slug)}" data-cursor="Ver case">${caseInner}</a></li>`;
+      }
       return `<li>${j.url ? `<a class="tl-job" href="${esc(j.url)}" target="_blank" rel="noopener" data-cursor="Abrir">${inner}</a>` : `<div class="tl-job is-off">${inner}</div>`}</li>`;
     }).join('')}</ul>` : ''}</li>`;
   const exp = P.experience || [];
@@ -183,25 +199,28 @@
   }
 
   /* ---------- botões: fill a partir do ponteiro + magnetismo ---------- */
-  $$('.btn').forEach((el) => {
-    const setXY = (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--my', `${e.clientY - r.top}px`);
-      return r;
-    };
-    el.addEventListener('pointerenter', setXY);
-    el.addEventListener('pointerleave', (e) => {
-      setXY(e);
-      if (MOTION && fine && el.classList.contains('magnetic')) M.animate(el, { x: 0, y: 0 }, { type: 'spring', stiffness: 180, damping: 12, mass: 0.7 });
-    });
-    if (MOTION && fine && el.classList.contains('magnetic')) {
-      el.addEventListener('pointermove', (e) => {
-        const r = setXY(e);
-        M.animate(el, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.35 }, { type: 'spring', stiffness: 260, damping: 20, mass: 0.6 });
+  function bindButtons(root = document) {
+    $$('.btn', root).forEach((el) => {
+      const setXY = (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        el.style.setProperty('--my', `${e.clientY - r.top}px`);
+        return r;
+      };
+      el.addEventListener('pointerenter', setXY);
+      el.addEventListener('pointerleave', (e) => {
+        setXY(e);
+        if (MOTION && fine && el.classList.contains('magnetic')) M.animate(el, { x: 0, y: 0 }, { type: 'spring', stiffness: 180, damping: 12, mass: 0.7 });
       });
-    }
-  });
+      if (MOTION && fine && el.classList.contains('magnetic')) {
+        el.addEventListener('pointermove', (e) => {
+          const r = setXY(e);
+          M.animate(el, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.35 }, { type: 'spring', stiffness: 260, damping: 20, mass: 0.6 });
+        });
+      }
+    });
+  }
+  bindButtons();
 
   /* =========================================================
      HERO — elementos que caem (Matter.js)
@@ -464,7 +483,7 @@
     }
   }
   function setNav(view, animate) {
-    const key = view;
+    const key = view === 'caso' ? 'experiencia' : view;
     navActive = null;
     $$('[data-nav]').forEach((a) => {
       if (a.dataset.nav === key) { a.setAttribute('aria-current', 'page'); navActive = a; } else a.removeAttribute('aria-current');
@@ -595,6 +614,15 @@
       cleanup.push(() => { Hero.pause(); Marquee.stop(); });
     },
     experiencia() {},
+    caso(view, base) {
+      const arch = $('[data-arch]', view);
+      if (!arch) return;
+      if (!MOTION) { arch.classList.add('is-on'); return; }
+      onInView(arch, () => arch.classList.add('is-on'), 0.3);
+      // parallax suave das colunas conforme o scroll
+      const cols = $$('.cs-col', arch);
+      cleanup.push(M.scroll((p) => cols.forEach((c, i) => c.style.setProperty('--py', `${(0.5 - p) * (i % 2 ? 26 : -26)}px`)), { target: arch, offset: ['start end', 'end start'] }));
+    },
     contato(view, base) {
       const mail = $('[data-mail]', view);
       const chars = split(mail);
@@ -655,6 +683,94 @@
   });
 
   /* =========================================================
+     Estudo de caso (#/experiencia/<slug>)
+     ========================================================= */
+  const csView = $('[data-view="caso"]');
+  const chipList = (arr) => (arr || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('');
+  const extLink = ([l, u], solid) => `<a class="btn${solid ? ' btn-solid' : ''} magnetic" href="${esc(u)}" target="_blank" rel="noopener"><span class="roll" data-text="${esc(l)}"><span>${esc(l)}</span></span><span class="btn-ico" aria-hidden="true">↗</span></a>`;
+
+  function renderCase(slug) {
+    const c = findCase(slug), d = c.data;
+    const idx = caseList.indexOf(c), next = caseList[(idx + 1) % caseList.length];
+    const back = c.parent && findCase(c.parent.slug) ? [caseHref(c.parent.slug), c.parent.org] : ['#/experiencia', 'Experiência'];
+    const metrics = (d.metrics || []).map(([n, suf, l]) =>
+      `<div><dt>${esc(l)}</dt><dd><span data-num="${n}">${n}</span>${suf ? `<i>${esc(suf)}</i>` : ''}</dd></div>`).join('');
+    const did = (d.did || []).map(([t, txt], i) =>
+      `<li class="cs-did-item"><span class="cs-did-n">${pad(i + 1)}</span><h3>${esc(t)}</h3><p>${esc(txt)}</p></li>`).join('');
+    const cols = (d.arch && d.arch.cols) || [];
+    const arch = cols.map(([h, items], i) => `${i ? `<span class="cs-link" style="--i:${i}" aria-hidden="true"><i></i></span>` : ''}
+      <div class="cs-col" style="--i:${i}"><p class="cs-col-h"><span>${pad(i + 1)}</span>${esc(h)}</p>
+        <ul>${items.map((it, k) => `<li style="--k:${k}">${esc(it)}</li>`).join('')}</ul></div>`).join('');
+    const products = (d.products || []).map((p) => `<article class="cs-card">
+        <p class="cs-card-kind">${esc(p.kind)}</p><h3>${esc(p.name)}</h3><p class="cs-card-desc">${esc(p.desc)}</p>
+        <div class="chips">${chipList(p.stack)}</div>
+        ${p.url ? `<a class="cs-card-link" href="${esc(p.url)}" target="_blank" rel="noopener" data-cursor="Abrir">${esc(p.label || p.url)} <i aria-hidden="true">↗</i></a>` : '<span class="cs-card-link is-off">Uso interno</span>'}
+      </article>`).join('');
+    const jobs = c.jobs.map((j, i) => {
+      const cs = findCase(j.slug);
+      const href = cs ? caseHref(j.slug) : j.url;
+      const attrs = cs ? 'data-cursor="Ver case"' : j.url ? 'target="_blank" rel="noopener" data-cursor="Abrir"' : '';
+      const tag = j.tag || j.when || '';
+      const arrow = '→';
+      return href
+        ? `<a class="row" href="${esc(href)}" ${attrs}><span class="row-num">${pad(i + 1)}</span><span class="row-title">${esc(j.name)}</span><span class="row-kind">${esc(cs ? 'Estudo de caso' : j.desc)}</span><span class="row-year">${esc(tag)}</span><span class="row-arrow" aria-hidden="true"><i>${arrow}</i></span></a>`
+        : `<div class="row is-off"><span class="row-num">${pad(i + 1)}</span><span class="row-title">${esc(j.name)}</span><span class="row-kind">${esc(j.desc)}</span><span class="row-year">${esc(tag)}</span><span class="row-arrow" aria-hidden="true"><i>×</i></span></div>`;
+    }).join('');
+    const links = c.links.map((l, i) => extLink(l, i === 0)).join('');
+
+    csView.innerHTML = `
+      <article class="cs">
+        <div class="wrap">
+          <div class="cs-top" data-reveal>
+            <a class="cs-back" href="${back[0]}"><span aria-hidden="true">←</span> ${esc(back[1])}</a>
+            <p class="cs-kicker"><span class="pulse" aria-hidden="true"></span>${esc(d.kicker || '')}</p>
+          </div>
+          <p class="cs-when" data-reveal>${esc(c.when || '')} — ${esc(c.role || '')}</p>
+          <h1 id="cs-title" class="display" data-split tabindex="-1">${esc(c.name)}</h1>
+          ${metrics ? `<dl class="strip cs-metrics" style="--n:${d.metrics.length}" data-stagger>${metrics}</dl>` : ''}
+
+          <section class="cs-sec" aria-label="Contexto">
+            <p class="label" data-reveal>(Contexto)</p>
+            <div>
+              <p class="cs-intro" data-words>${esc(d.intro || '')}</p>
+              ${links ? `<div class="cs-actions" data-reveal>${links}</div>` : ''}
+            </div>
+          </section>
+
+          ${did ? `<section class="cs-sec" aria-label="O que eu fiz">
+            <p class="label" data-reveal>(O que eu fiz)</p>
+            <ol class="cs-did" data-stagger>${did}</ol>
+          </section>` : ''}
+
+          ${arch ? `<section class="cs-sec cs-sec-wide" aria-label="Arquitetura">
+            <p class="label" data-reveal>(Arquitetura)${d.arch.title ? ` — ${esc(d.arch.title)}` : ''}</p>
+            <div class="cs-arch" data-arch style="--cols:${cols.length}">${arch}</div>
+          </section>` : ''}
+
+          ${products ? `<section class="cs-sec" aria-label="Produtos próprios">
+            <p class="label" data-reveal>(Produtos próprios)</p>
+            <div class="cs-cards" data-stagger>${products}</div>
+          </section>` : ''}
+
+          ${jobs ? `<section class="cs-sec" aria-label="Projetos">
+            <p class="label" data-reveal>(Clientes & projetos)</p>
+            <div class="rows cs-rows">${jobs}</div>
+          </section>` : ''}
+
+          ${(d.stack || []).length ? `<section class="cs-sec" aria-label="Stack">
+            <p class="label" data-reveal>(Stack) — ${d.stack.length} tecnologias</p>
+            <div class="chips cs-stack" data-stagger>${chipList(d.stack)}</div>
+          </section>` : ''}
+        </div>
+        <a class="cs-next wrap" href="${caseHref(next.slug)}" data-cursor="Próximo">
+          <span class="label">Próximo estudo de caso — ${pad(caseList.indexOf(next) + 1)} / ${pad(caseList.length)}</span>
+          <span class="cs-next-title" data-split>${esc(next.name)}</span>
+        </a>
+      </article>`;
+    bindButtons(csView);
+  }
+
+  /* =========================================================
      Roteador + transições
      ========================================================= */
   const views = {};
@@ -664,7 +780,8 @@
   let current = null, currentKey = '', busy = false, queued = false;
 
   function parse() {
-    const [a = ''] = location.hash.replace(/^#\/?/, '').split('/');
+    const [a = '', b = ''] = location.hash.replace(/^#\/?/, '').split('/');
+    if (a === 'experiencia' && b && findCase(b)) return { view: 'caso', slug: b };
     return { view: LABELS[a] && a !== 'home' ? a : 'home' };
   }
 
@@ -689,17 +806,20 @@
   async function route(first = false) {
     if (/^#\/?projetos/.test(location.hash)) history.replaceState(null, '', '#/');
     const r = parse();
-    const key = r.view;
+    const key = r.view + ':' + (r.slug || '');
     if (key === currentKey) return;
     if (busy) { queued = true; return; }
     busy = true;
     const animated = MOTION && !first;
 
-    if (animated) await curtainIn(LABELS[r.view]);
+    const cs = r.slug && findCase(r.slug);
+    const label = cs ? cs.name : LABELS[r.view];
+    if (animated) await curtainIn(label);
 
     cleanup.forEach((f) => { try { typeof f === 'function' && f(); } catch (e) { /* noop */ } });
     cleanup = [];
     if (current) { current.hidden = true; current.style.removeProperty('transform'); current.style.removeProperty('opacity'); }
+    if (cs) renderCase(r.slug);
 
     const view = views[r.view];
     Object.values(views).forEach((v) => (v.hidden = v !== view));
@@ -709,7 +829,7 @@
     closeMenu(false);
     window.scrollTo(0, 0);
     showHeader();
-    document.title = r.view === 'home' ? 'Leonardo Reis — Engenheiro de Software' : `${LABELS[r.view]} — Leonardo Reis`;
+    document.title = r.view === 'home' ? 'Leonardo Reis — Engenheiro de Software' : `${label} — Leonardo Reis`;
     setNav(r.view, !first);
 
     const base = first ? 0.5 : 0.55;
