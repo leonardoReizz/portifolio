@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <a class="skip" href="#/" data-skip>Pular para o conteúdo</a>
@@ -39,19 +39,11 @@
     <span class="cursor-dot"></span>
     <span class="cursor-ring"><span class="cursor-label"></span></span>
   </div>
-  <div class="preview" aria-hidden="true">
-    <div class="preview-in">
-      <div class="preview-art art"><span class="art-mark"></span></div>
-      <div class="preview-meta"><span class="preview-title"></span><span class="preview-kind"></span></div>
-    </div>
-  </div>
-
   <header class="hdr">
     <a class="hdr-brand" href="#/" aria-label="Leonardo Reis — início">
       <span class="hdr-mark" aria-hidden="true">LR</span><span class="hdr-name">Leonardo Reis</span>
     </a>
     <nav class="hdr-nav" aria-label="Principal">
-      <a href="#/projetos" data-nav="projetos"><span class="roll" data-text="Projetos"><span>Projetos</span></span></a>
       <a href="#/experiencia" data-nav="experiencia"><span class="roll" data-text="Experiência"><span>Experiência</span></span></a>
       <a href="#/contato" data-nav="contato"><span class="roll" data-text="Contato"><span>Contato</span></span></a>
       <span class="hdr-ind" aria-hidden="true"></span>
@@ -63,9 +55,8 @@
   <div class="menu" id="menu" hidden>
     <nav aria-label="Menu">
       <a href="#/"><small>00</small>Início</a>
-      <a href="#/projetos"><small>01</small>Projetos</a>
-      <a href="#/experiencia"><small>02</small>Experiência</a>
-      <a href="#/contato"><small>03</small>Contato</a>
+      <a href="#/experiencia"><small>01</small>Experiência</a>
+      <a href="#/contato"><small>02</small>Contato</a>
     </nav>
     <p class="menu-foot"><a data-email-link></a></p>
   </div>
@@ -96,14 +87,13 @@
               <dd><span data-num="15">15</span><i>+</i></dd>
             </div>
             <div class="stat" data-h>
-              <dt>Cases no portfólio</dt>
-              <dd><span data-num data-total>10</span></dd>
+              <dt>Nós Kubernetes automatizados</dt>
+              <dd><span data-num="500">500</span><i>+</i></dd>
             </div>
           </dl>
 
           <div class="hero-actions">
-            <a class="btn btn-solid magnetic" href="#/projetos" data-h><span class="roll" data-text="Ver projetos"><span>Ver projetos</span></span><span class="btn-ico" aria-hidden="true">→</span></a>
-            <a class="btn magnetic" href="#/experiencia" data-h><span class="roll" data-text="Experiência + estudos"><span>Experiência + estudos</span></span><span class="btn-ico" aria-hidden="true">→</span></a>
+            <a class="btn btn-solid magnetic" href="#/experiencia" data-h><span class="roll" data-text="Experiência + estudos"><span>Experiência + estudos</span></span><span class="btn-ico" aria-hidden="true">→</span></a>
             <a class="btn magnetic" href="#/contato" data-h><span class="roll" data-text="Contato"><span>Contato</span></span><span class="btn-ico" aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -128,32 +118,14 @@
       <section class="selected wrap" aria-labelledby="sel-t">
         <div class="sec-head">
           <div>
-            <p class="label" data-reveal>(02) — Selecionados</p>
-            <h2 id="sel-t" class="h2" data-split>Projetos em <em>destaque</em></h2>
+            <p class="label" data-reveal>(02) — Trajetória</p>
+            <h2 id="sel-t" class="h2" data-split>Onde já <em>atuei</em></h2>
           </div>
-          <a class="link-arrow" href="#/projetos" data-reveal><span class="roll" data-text="Ver todos"><span>Ver todos</span></span> <sup data-total>10</sup> <span aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="#/experiencia" data-reveal><span class="roll" data-text="Ver experiência"><span>Ver experiência</span></span> <sup data-work-total>5</sup> <span aria-hidden="true">→</span></a>
         </div>
-        <div class="rows" data-rows="featured"></div>
+        <div class="rows" data-rows="work"></div>
       </section>
     </section>
-
-    <!-- ============ PROJETOS ============ -->
-    <section class="view" data-view="projetos" aria-labelledby="proj-title" hidden>
-      <div class="page-head wrap">
-        <p class="label" data-reveal>(Índice) — Trabalhos 2023 — 2026</p>
-        <h1 id="proj-title" class="display" data-split tabindex="-1">Projetos<sup class="display-sup" data-total>10</sup></h1>
-        <div class="page-head-row">
-          <p class="lead" data-reveal>Produtos reais, construídos de ponta a ponta. Passe o mouse para prever, clique para abrir o estudo de caso.</p>
-          <div class="filters" role="group" aria-label="Filtrar por ano" data-reveal>
-            <span class="filters-ind" aria-hidden="true"></span>
-          </div>
-        </div>
-      </div>
-      <div class="rows wrap" data-rows="all"></div>
-    </section>
-
-    <!-- ============ PROJETO (detalhe) ============ -->
-    <section class="view" data-view="projeto" aria-labelledby="pd-title" hidden></section>
 
     <!-- ============ EXPERIÊNCIA ============ -->
     <section class="view" data-view="experiencia" aria-labelledby="exp-title" hidden>
@@ -240,7 +212,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/motion@12.40.0/dist/motion.js"></script>
-  <script src="data.js?v=5"></script>
-  <script src="app.js?v=9"></script>
+  <script src="data.js?v=6"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

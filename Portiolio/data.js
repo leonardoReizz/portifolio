@@ -18,12 +18,18 @@ window.PROFILE = {
   experience: [
     { when: "2025 — presente", org: "Sysko", role: "Fundador", desc: "Minha empresa de software. Desenvolve produtos próprios, como o Sysko Observe, SDK open-source de observabilidade para Node.js, e soluções sob medida para clientes.", links: [["sysko.io", "https://sysko.io"]], jobs: [
       { when: "01/2026 — 03/2026", name: "BuscaTEA", desc: "Sistema completo, feito em 3 meses: plataforma que conecta famílias a profissionais e clínicas especializados em TEA.", url: "https://buscatea.com.br/", label: "buscatea.com.br" },
-      { when: "10/2025 — 12/2025", name: "Touch ABA", desc: "Plataforma que une supervisão, aplicação e capacitação em ABA num só lugar.", url: "https://touchaba.com/", label: "touchaba.com" }
+      { when: "10/2025 — 12/2025", name: "Touch ABA", desc: "Plataforma que une supervisão, aplicação e capacitação em ABA num só lugar.", url: "https://touchaba.com/", label: "touchaba.com" },
+      { name: "Associação Aconchego", desc: "Landing page institucional da associação.", url: "https://www.associacaoaconchego.com/", label: "associacaoaconchego.com" },
+      { name: "IA na lata", desc: "Landing page da comunidade de IA open source e on-premise.", url: "https://nalata.ia.br/", label: "nalata.ia.br" }
     ] },
     { when: "08/2026 — 10/2026", org: "Codefique", role: "Prestação de serviços", desc: "Atuação por 2 meses no desenvolvimento da Multiplier AI, plataforma de assistentes de IA para empresas.", links: [["codefique.com.br", "https://codefique.com.br/"], ["multiplierai.com.br", "https://multiplierai.com.br/"]] },
     { when: "2026", org: "Heaven Suplementos", role: "Prestação de serviços", desc: "Criação do e-commerce da loja oficial da marca, do catálogo de produtos ao fluxo de compra.", links: [["heavensuplementos.com.br", "https://heavensuplementos.com.br/"]] },
     { when: "2025 — 06/2026", org: "Fulltrader", role: "Desenvolvedor Full-stack", desc: "Desenvolvimento de novos produtos com React, Node.js, WebSocket e PostgreSQL, incluindo experiências com dados em tempo real." },
-    { when: "2022 — presente", org: "Jack Experts", role: "Full-stack Pleno", desc: "Aplicações web, APIs, microsserviços e automação de clusters Kubernetes com 500+ nós, além de integrações e mentoria técnica." },
+    { when: "2022 — presente", org: "Jack Experts", role: "Full-stack Pleno", desc: "Aplicações web, APIs, microsserviços e automação de clusters Kubernetes com 500+ nós, além de integrações e mentoria técnica.", jobs: [
+      { name: "Gita", desc: "Plataforma para encontrar soluções para incidentes, problemas e eventos em Kubernetes.", url: "https://gita.cloud/", label: "gita.cloud" },
+      { name: "Jack Academy", desc: "Ensino de containers e Kubernetes na prática, com lições, simuladores interativos e certificado gratuito.", url: "https://academy.jackexperts.com/", label: "academy.jackexperts.com" },
+      { name: "NativeSec", desc: "Produto de segurança para ambientes cloud native.", tag: "Descontinuado" }
+    ] },
     { when: "2025 — 2026", org: "Engenharia de Software", role: "Pós-graduação", desc: "Aprofundamento em arquitetura de sistemas, padrões de projeto e práticas avançadas de engenharia.", edu: true },
     { when: "2020 — 2025", org: "Sistemas de Informação", role: "Bacharelado", desc: "Formação em desenvolvimento de software, algoritmos, estruturas de dados e engenharia de software.", edu: true }
   ],

@@ -7,7 +7,6 @@
   'use strict';
 
   const P = window.PROFILE || {};
-  const PROJECTS = window.PROJECTS || [];
   const M = window.Motion;
   const MJ = window.Matter;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -27,7 +26,7 @@
 
   const C = P.contact || {};
   const EMAIL = C.email || 'amarantee.reis@gmail.com';
-  const LABELS = { home: 'Início', projetos: 'Projetos', experiencia: 'Experiência', contato: 'Contato' };
+  const LABELS = { home: 'Início', experiencia: 'Experiência', contato: 'Contato' };
 
   /* ---------- motion helpers ---------- */
   const toArr = (els) => (Array.isArray(els) ? els : [els]);
@@ -106,7 +105,6 @@
   /* =========================================================
      Conteúdo a partir de data.js
      ========================================================= */
-  const initials = (t) => { const p = t.split(/\s+/); return p.length > 1 ? p[0][0] + p[1][0] : t.slice(0, 2); };
 
   $$('[data-email-link]').forEach((a) => {
     a.href = 'mailto:' + EMAIL;
@@ -114,40 +112,26 @@
   });
   $$('[data-linkedin]').forEach((a) => (a.href = C.linkedin || '#'));
   $$('[data-github]').forEach((a) => (a.href = C.github || '#'));
-  $$('[data-total]').forEach((e) => {
-    if (e.hasAttribute('data-num')) e.dataset.num = PROJECTS.length;
-    e.textContent = PROJECTS.length;
-  });
-
   $('.principles').innerHTML = (P.principles || []).map(([t, d], i) =>
     `<li class="principle"><span>${pad(i + 1)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('');
 
-  const rowsHTML = (list) => list.map((p) => {
-    const i = PROJECTS.indexOf(p);
-    return `<a class="row" href="#/projetos/${esc(p.slug)}" data-i="${i}" data-year="${esc(p.year)}" data-cursor="Abrir">
-      <span class="row-num">${pad(i + 1)}</span><span class="row-title">${esc(p.title)}</span>
-      <span class="row-kind">${esc(p.kind)}</span><span class="row-year">${esc(p.year)}</span>
-      <span class="row-arrow" aria-hidden="true"><i>→</i></span></a>`;
-  }).join('');
-  const featured = (P.featured || []).map((s) => PROJECTS.find((p) => p.slug === s)).filter(Boolean);
-  $('[data-rows="featured"]').innerHTML = rowsHTML(featured.length ? featured : PROJECTS.slice(0, 4));
-  const allRows = $('[data-rows="all"]');
-  allRows.innerHTML = rowsHTML(PROJECTS);
+  // trajetória (home): empresas da experiência
+  const work = (P.experience || []).filter((e) => !e.edu);
+  $('[data-rows="work"]').innerHTML = work.map((e, i) => `<a class="row" href="#/experiencia" data-cursor="Ver">
+      <span class="row-num">${pad(i + 1)}</span><span class="row-title">${esc(e.org)}</span>
+      <span class="row-kind">${esc(e.role)}</span><span class="row-year">${esc(e.when)}</span>
+      <span class="row-arrow" aria-hidden="true"><i>→</i></span></a>`).join('');
+  $$('[data-work-total]').forEach((el) => (el.textContent = work.length));
 
-  if (!fine) { const lead = $('[data-view="projetos"] .lead'); if (lead) lead.textContent = 'Produtos reais, construídos de ponta a ponta. Toque para abrir o estudo de caso.'; }
   if (!fine) { const hint = $('.hero-hint'); if (hint) hint.lastChild.textContent = ' Toque e arraste os elementos'; }
-
-  // filtros por ano
-  const filters = $('.filters');
-  const years = [...new Set(PROJECTS.map((p) => p.year))].sort((a, b) => b - a);
-  filters.insertAdjacentHTML('beforeend', [['all', 'Todos', PROJECTS.length], ...years.map((y) => [y, y, PROJECTS.filter((p) => p.year === y).length])]
-    .map(([v, l, n]) => `<button type="button" data-filter="${esc(v)}" aria-pressed="${v === 'all'}">${esc(l)}<sup>${n}</sup></button>`).join(''));
 
   // timeline
   const tlItem = (e) => `<li class="tl-item"><span class="tl-dot" aria-hidden="true"></span>
     <p class="tl-when">${esc(e.when)}</p><h3>${esc(e.org)}</h3><p class="tl-role">${esc(e.role)}</p><p class="tl-desc">${esc(e.desc)}</p>${(e.links || []).length ? `<p class="tl-links">${e.links.map(([l, u]) =>
-      `<a href="${esc(u)}" target="_blank" rel="noopener" data-cursor="Abrir"><span class="roll" data-text="${esc(l)}"><span>${esc(l)}</span></span> <i aria-hidden="true">↗</i></a>`).join('')}</p>` : ''}${(e.jobs || []).length ? `<ul class="tl-jobs">${e.jobs.map((j) =>
-      `<li><a href="${esc(j.url)}" target="_blank" rel="noopener" data-cursor="Abrir"><span class="tl-jobs-when">${esc(j.when)}</span><span class="tl-jobs-name">${esc(j.name)} <i aria-hidden="true">↗</i></span><span class="tl-jobs-url">${esc(j.label)}</span><span class="tl-jobs-desc">${esc(j.desc)}</span></a></li>`).join('')}</ul>` : ''}</li>`;
+      `<a href="${esc(u)}" target="_blank" rel="noopener" data-cursor="Abrir"><span class="roll" data-text="${esc(l)}"><span>${esc(l)}</span></span> <i aria-hidden="true">↗</i></a>`).join('')}</p>` : ''}${(e.jobs || []).length ? `<ul class="tl-jobs">${e.jobs.map((j) => {
+      const inner = `${j.when ? `<span class="tl-jobs-when">${esc(j.when)}</span>` : ''}<span class="tl-jobs-name">${esc(j.name)}${j.url ? ' <i aria-hidden="true">↗</i>' : ''}</span>${j.tag ? `<span class="tl-jobs-tag">${esc(j.tag)}</span>` : `<span class="tl-jobs-url">${esc(j.label || '')}</span>`}<span class="tl-jobs-desc">${esc(j.desc)}</span>`;
+      return `<li>${j.url ? `<a class="tl-job" href="${esc(j.url)}" target="_blank" rel="noopener" data-cursor="Abrir">${inner}</a>` : `<div class="tl-job is-off">${inner}</div>`}</li>`;
+    }).join('')}</ul>` : ''}</li>`;
   const exp = P.experience || [];
   $('[data-tl="work"] ol').innerHTML = exp.filter((e) => !e.edu).map(tlItem).join('');
   $('[data-tl="edu"] ol').innerHTML = exp.filter((e) => e.edu).map(tlItem).join('');
@@ -170,7 +154,7 @@
   setInterval(clock, 15000);
 
   /* =========================================================
-     Cursor + preview flutuante
+     Cursor
      ========================================================= */
   const pointer = { x: -200, y: -200 };
   addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
@@ -196,35 +180,6 @@
     document.documentElement.addEventListener('pointerleave', () => cur.classList.add('is-hidden'));
     document.documentElement.addEventListener('pointerenter', () => cur.classList.remove('is-hidden'));
 
-    // preview de projeto que segue o mouse
-    const pv = $('.preview'), pvIn = $('.preview-in'), pvArt = $('.preview-art'), pvMark = $('.art-mark', pvArt);
-    const pvTitle = $('.preview-title'), pvKind = $('.preview-kind');
-    let px = 0, py = 0, rot = 0, shown = false, activeRow = null;
-    tickers.add(() => {
-      const nx = px + (pointer.x - px) * 0.14, ny = py + (pointer.y - py) * 0.14;
-      rot += (clamp((nx - px) * 0.9, -14, 14) - rot) * 0.12;
-      px = nx; py = ny;
-      pv.style.transform = `translate3d(${px - pv.offsetWidth / 2}px, ${py - pv.offsetHeight / 2}px, 0) rotate(${rot}deg)`;
-    });
-    document.addEventListener('pointerover', (e) => {
-      const row = e.target.closest('.row');
-      if (row === activeRow) return;
-      activeRow = row;
-      if (row) {
-        const i = +row.dataset.i, p = PROJECTS[i];
-        pvArt.className = `preview-art art art-${i % 5}`;
-        pvMark.textContent = initials(p.title);
-        pvTitle.textContent = p.title;
-        pvKind.textContent = p.year;
-        if (!shown) { px = pointer.x; py = pointer.y; }
-        shown = true;
-        M.animate(pvIn, { scale: 1, opacity: 1 }, { type: 'spring', stiffness: 260, damping: 24 });
-        M.animate(pvMark, { y: ['40%', '0%'], opacity: [0, 1] }, { duration: 0.6, ease: EASE });
-      } else if (shown) {
-        shown = false;
-        M.animate(pvIn, { scale: 0, opacity: 0 }, { duration: 0.35, ease: EASE_IO });
-      }
-    });
   }
 
   /* ---------- botões: fill a partir do ponteiro + magnetismo ---------- */
@@ -509,7 +464,7 @@
     }
   }
   function setNav(view, animate) {
-    const key = view === 'projeto' ? 'projetos' : view;
+    const key = view;
     navActive = null;
     $$('[data-nav]').forEach((a) => {
       if (a.dataset.nav === key) { a.setAttribute('aria-current', 'page'); navActive = a; } else a.removeAttribute('aria-current');
@@ -639,19 +594,6 @@
       Marquee.start();
       cleanup.push(() => { Hero.pause(); Marquee.stop(); });
     },
-    projetos() {
-      requestAnimationFrame(() => moveFilter(false));
-    },
-    projeto(view, base) {
-      const cover = $('[data-cover]', view);
-      if (!MOTION || !cover) return;
-      const mark = $('.art-mark', cover);
-      cover.style.clipPath = 'inset(22% 12% 22% 12% round 28px)';
-      M.animate(cover, { clipPath: ['inset(22% 12% 22% 12% round 28px)', 'inset(0% 0% 0% 0% round 28px)'] }, { duration: 1.5, ease: EASE, delay: base + 0.35 });
-      mark.style.opacity = '0';
-      play(mark, { opacity: [0, 1], y: ['40%', '0%'] }, { duration: 1.2, ease: EASE, delay: base + 0.8 });
-      cleanup.push(M.scroll((p) => cover.style.setProperty('--art-y', `${(p - 0.5) * 160}px`), { target: cover, offset: ['start end', 'end start'] }));
-    },
     experiencia() {},
     contato(view, base) {
       const mail = $('[data-mail]', view);
@@ -712,101 +654,6 @@
     catch { location.href = 'mailto:' + EMAIL; }
   });
 
-  /* ---------- filtros (FLIP) ---------- */
-  const filterInd = $('.filters-ind');
-  function moveFilter(animate) {
-    const btn = $('[aria-pressed="true"]', filters);
-    if (!btn || !btn.offsetWidth) return;
-    if (MOTION && animate) M.animate(filterInd, { x: btn.offsetLeft - 5, width: btn.offsetWidth }, { type: 'spring', stiffness: 380, damping: 32 });
-    else { filterInd.style.transform = `translateX(${btn.offsetLeft - 5}px)`; filterInd.style.width = btn.offsetWidth + 'px'; }
-  }
-  filterInd.style.left = '5px';
-  let filtering = false;
-  filters.addEventListener('click', async (e) => {
-    const btn = e.target.closest('[data-filter]');
-    if (!btn || btn.getAttribute('aria-pressed') === 'true' || filtering) return;
-    $$('[data-filter]', filters).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    moveFilter(true);
-    const val = btn.dataset.filter;
-    const rows = $$('.row', allRows);
-    const match = (r) => val === 'all' || r.dataset.year === val;
-    if (!MOTION) { rows.forEach((r) => (r.hidden = !match(r))); return; }
-    filtering = true;
-    const leaving = rows.filter((r) => !r.hidden && !match(r));
-    const entering = rows.filter((r) => r.hidden && match(r));
-    const staying = rows.filter((r) => !r.hidden && match(r));
-    if (leaving.length) await M.animate(leaving, { opacity: 0, x: -50 }, { duration: 0.35, ease: EASE_IO, delay: M.stagger(0.03) });
-    const first = new Map(staying.map((r) => [r, r.getBoundingClientRect().top]));
-    leaving.forEach((r) => { r.hidden = true; clearStyle(r); });
-    entering.forEach((r) => { r.hidden = false; Array.from(r.children).forEach(clearStyle); });
-    staying.forEach((r) => {
-      const dy = first.get(r) - r.getBoundingClientRect().top;
-      if (dy) play(r, { y: [dy, 0] }, { type: 'spring', stiffness: 170, damping: 24 });
-    });
-    if (entering.length) await play(entering, { opacity: [0, 1], x: [60, 0] }, { duration: 0.8, ease: EASE, delay: M.stagger(0.05, { startDelay: 0.05 }) });
-    filtering = false;
-  });
-
-  /* =========================================================
-     Detalhe de projeto
-     ========================================================= */
-  const pdView = $('[data-view="projeto"]');
-  function renderProject(slug) {
-    const i = PROJECTS.findIndex((p) => p.slug === slug);
-    const p = PROJECTS[i], next = PROJECTS[(i + 1) % PROJECTS.length];
-    const tags = (p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('');
-    const layers = (p.layers || []).map((l, j) => `
-      <div class="layer" data-reveal>
-        <span class="layer-n">${pad(j + 1)}</span>
-        <h3>${esc(l.name)}</h3>
-        <div><p>${esc(l.desc)}</p><div class="chips">${(l.tech || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div></div>
-      </div>`).join('');
-    const actions = [
-      p.demo && `<a class="btn btn-solid" href="${esc(p.demo)}" target="_blank" rel="noopener"><span class="roll" data-text="${esc(p.demoLabel || 'Visitar produto')}"><span>${esc(p.demoLabel || 'Visitar produto')}</span></span><span class="btn-ico" aria-hidden="true">↗</span></a>`,
-      p.repo && `<a class="btn" href="${esc(p.repo)}" target="_blank" rel="noopener"><span class="roll" data-text="Repositório"><span>Repositório</span></span><span class="btn-ico" aria-hidden="true">↗</span></a>`,
-    ].filter(Boolean).join('');
-
-    pdView.innerHTML = `
-      <article class="pd">
-        <div class="wrap">
-          <div class="pd-top" data-reveal>
-            <a class="pd-back" href="#/projetos"><span aria-hidden="true">←</span> Todos os projetos</a>
-            <p class="pd-status"><span class="pulse" aria-hidden="true"></span>${esc(p.status)}</p>
-          </div>
-          <h1 id="pd-title" class="display" data-split tabindex="-1">${esc(p.title)}</h1>
-          <div class="pd-cover art art-${i % 5}" data-cover aria-hidden="true">
-            <span class="art-mark">${esc(initials(p.title))}</span>
-            <span class="pd-cover-tag">${pad(i + 1)} / ${pad(PROJECTS.length)}<br>${esc(p.kind)}</span>
-          </div>
-          <dl class="pd-meta" data-stagger>
-            <div><dt>Tipo</dt><dd>${esc(p.kind)}</dd></div>
-            <div><dt>Ano</dt><dd>${esc(p.year)}</dd></div>
-            <div><dt>Status</dt><dd>${esc(p.status)}</dd></div>
-            <div><dt>Stack</dt><dd>${(p.tags || []).length} tecnologias</dd></div>
-          </dl>
-          <section class="pd-body" aria-label="Visão geral">
-            <p class="label" data-reveal>(Visão geral)</p>
-            <div>
-              <p class="pd-overview" data-words>${esc(p.overview)}</p>
-              <div class="pd-stack" data-stagger style="margin-top:44px">${tags}</div>
-              ${actions ? `<div class="pd-actions" data-reveal>${actions}</div>` : ''}
-            </div>
-          </section>
-          ${layers ? `<section class="pd-layers" aria-label="Arquitetura">
-            <p class="label" data-reveal>(Arquitetura) — ${p.layers.length} camadas</p>
-            <div>${layers}</div>
-          </section>` : ''}
-        </div>
-        <a class="pd-next wrap" href="#/projetos/${esc(next.slug)}" data-cursor="Próximo">
-          <span class="label">Próximo projeto — ${pad(PROJECTS.indexOf(next) + 1)}</span>
-          <span class="pd-next-title" data-split>${esc(next.title)}</span>
-        </a>
-      </article>`;
-    $$('.btn', pdView).forEach((el) => {
-      el.addEventListener('pointerenter', (e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', `${e.clientX - r.left}px`); el.style.setProperty('--my', `${e.clientY - r.top}px`); });
-    });
-  }
-
   /* =========================================================
      Roteador + transições
      ========================================================= */
@@ -817,8 +664,7 @@
   let current = null, currentKey = '', busy = false, queued = false;
 
   function parse() {
-    const [a = '', b = ''] = location.hash.replace(/^#\/?/, '').split('/');
-    if (a === 'projetos' && b && PROJECTS.some((p) => p.slug === b)) return { view: 'projeto', slug: b };
+    const [a = ''] = location.hash.replace(/^#\/?/, '').split('/');
     return { view: LABELS[a] && a !== 'home' ? a : 'home' };
   }
 
@@ -841,20 +687,19 @@
   }
 
   async function route(first = false) {
+    if (/^#\/?projetos/.test(location.hash)) history.replaceState(null, '', '#/');
     const r = parse();
-    const key = r.view + ':' + (r.slug || '');
+    const key = r.view;
     if (key === currentKey) return;
     if (busy) { queued = true; return; }
     busy = true;
-    const project = r.slug && PROJECTS.find((p) => p.slug === r.slug);
     const animated = MOTION && !first;
 
-    if (animated) await curtainIn(project ? project.title : LABELS[r.view]);
+    if (animated) await curtainIn(LABELS[r.view]);
 
     cleanup.forEach((f) => { try { typeof f === 'function' && f(); } catch (e) { /* noop */ } });
     cleanup = [];
     if (current) { current.hidden = true; current.style.removeProperty('transform'); current.style.removeProperty('opacity'); }
-    if (r.view === 'projeto') renderProject(r.slug);
 
     const view = views[r.view];
     Object.values(views).forEach((v) => (v.hidden = v !== view));
@@ -864,7 +709,7 @@
     closeMenu(false);
     window.scrollTo(0, 0);
     showHeader();
-    document.title = r.view === 'home' ? 'Leonardo Reis — Engenheiro de Software' : `${project ? project.title : LABELS[r.view]} — Leonardo Reis`;
+    document.title = r.view === 'home' ? 'Leonardo Reis — Engenheiro de Software' : `${LABELS[r.view]} — Leonardo Reis`;
     setNav(r.view, !first);
 
     const base = first ? 0.5 : 0.55;
