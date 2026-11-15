@@ -145,7 +145,9 @@
 
   // timeline
   const tlItem = (e) => `<li class="tl-item"><span class="tl-dot" aria-hidden="true"></span>
-    <p class="tl-when">${esc(e.when)}</p><h3>${esc(e.org)}</h3><p class="tl-role">${esc(e.role)}</p><p class="tl-desc">${esc(e.desc)}</p></li>`;
+    <p class="tl-when">${esc(e.when)}</p><h3>${esc(e.org)}</h3><p class="tl-role">${esc(e.role)}</p><p class="tl-desc">${esc(e.desc)}</p>${(e.links || []).length ? `<p class="tl-links">${e.links.map(([l, u]) =>
+      `<a href="${esc(u)}" target="_blank" rel="noopener" data-cursor="Abrir"><span class="roll" data-text="${esc(l)}"><span>${esc(l)}</span></span> <i aria-hidden="true">↗</i></a>`).join('')}</p>` : ''}${(e.jobs || []).length ? `<ul class="tl-jobs">${e.jobs.map((j) =>
+      `<li><a href="${esc(j.url)}" target="_blank" rel="noopener" data-cursor="Abrir"><span class="tl-jobs-when">${esc(j.when)}</span><span class="tl-jobs-name">${esc(j.name)} <i aria-hidden="true">↗</i></span><span class="tl-jobs-url">${esc(j.label)}</span><span class="tl-jobs-desc">${esc(j.desc)}</span></a></li>`).join('')}</ul>` : ''}</li>`;
   const exp = P.experience || [];
   $('[data-tl="work"] ol').innerHTML = exp.filter((e) => !e.edu).map(tlItem).join('');
   $('[data-tl="edu"] ol').innerHTML = exp.filter((e) => e.edu).map(tlItem).join('');
