@@ -121,7 +121,7 @@
   (P.experience || []).filter((e) => !e.edu).forEach((e) => {
     if (e.slug && CASES[e.slug]) caseList.push({ slug: e.slug, name: e.org, role: e.role, when: e.when, links: e.links || [], jobs: e.jobs || [], data: CASES[e.slug] });
     (e.jobs || []).forEach((j) => {
-      if (j.slug && CASES[j.slug]) caseList.push({ slug: j.slug, name: j.name, role: e.org, when: j.when || e.when, links: j.url ? [[j.label || j.url, j.url]] : [], jobs: [], parent: e, data: CASES[j.slug] });
+      if (j.slug && CASES[j.slug]) caseList.push({ slug: j.slug, name: j.name, role: e.org, when: j.when || e.when, links: j.links || (j.url ? [[j.label || j.url, j.url]] : []), jobs: [], parent: e, data: CASES[j.slug] });
     });
   });
   const findCase = (slug) => caseList.find((c) => c.slug === slug);

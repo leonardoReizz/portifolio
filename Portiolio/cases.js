@@ -5,7 +5,7 @@ window.CASES = {
   sysko: {
     kicker: "Empresa própria",
     intro: "Fundei a Sysko para construir produtos de software próprios e tirar do papel sistemas de clientes, cuidando de tudo: produto, arquitetura, código, infraestrutura e operação.",
-    metrics: [[7, "", "pacotes publicados no npm"], [10, "", "plugins de instrumentação"], [90, "+", "páginas de documentação"], [4, "", "clientes atendidos"]],
+    metrics: [[7, "", "pacotes publicados no npm"], [10, "", "plugins de instrumentação"], [90, "+", "páginas de documentação"], [5, "", "clientes atendidos"]],
     did: [
       ["Sysko Observe", "SDK open-source de observabilidade para Node.js: um init() e um dashboard em tempo real com traces, latência p50/p95/p99, logs e erros agrupados — sem nenhum pipeline externo."],
       ["Tracing sem configuração", "Contexto propagado por AsyncLocalStorage através de awaits e callbacks, instrumentação automática de HTTP, fetch e console, e tracing distribuído no padrão W3C."],
@@ -26,6 +26,39 @@ window.CASES = {
       { name: "Sysko Observe", kind: "Open source · npm", desc: "Tracing automático, tracing distribuído W3C, latência por endpoint, alertas por webhook, métricas do event loop, amostragem adaptativa e mascaramento de dados pessoais. Licença MIT.", stack: ["TypeScript", "Turborepo", "WebSocket", "SQLite", "AsyncLocalStorage", "React"], url: "https://docs.sysko.io/", label: "docs.sysko.io" }
     ],
     stack: ["TypeScript", "Node.js", "Turborepo", "WebSocket", "SQLite", "React", "Vite", "Next.js", "NestJS", "PostgreSQL", "Prisma", "Mercado Pago", "Astro", "Docker", "GitHub Actions"]
+  },
+
+  "nova-roleplay": {
+    kicker: "Produto Sysko · Jogo online",
+    intro: "A Nova Roleplay é uma cidade online de GTA V em que cada jogador vive um personagem, com emprego, casa, empresa e polícia. Cuido do ecossistema inteiro: o servidor do jogo, as interfaces, o painel da equipe, a loja, o bot do Discord, o aplicativo desktop e a infraestrutura.",
+    metrics: [[80, "+", "módulos próprios no servidor"], [200, "k+", "linhas de Lua"], [300, "+", "tabelas no banco"], [55, "", "módulos com interface própria"]],
+    did: [
+      ["Servidor modular", "Mais de 80 módulos em Lua, de banco e inventário a polícia, hospital, casas e facções. Um framework interno concentra as peças comuns, como lojas, NPCs, garagens e mesas de produção, para cada sistema novo não refazer o que já existe."],
+      ["O servidor decide", "Preços, recompensas, distância e tempo de cada ação são conferidos no servidor. O cliente só pede: os pedidos têm limite por jogador, as regras sensíveis não vão para o computador dele e um anticheat próprio gera ocorrências para a equipe analisar."],
+      ["Painel web da equipe", "Next.js 16 com login pelo Discord e permissões por cargo: 32 páginas para logs, jogadores, punições, chamados, vendas, economia e acompanhamento no mapa ao vivo. Ação feita com a cidade desligada fica em fila e roda quando ela volta."],
+      ["Logs que não se perdem", "Os eventos do jogo saem em lotes por HTTPS a cada 5 segundos, sem travar a partida. Se o painel cair, a fila fica salva em disco e segue quando ele voltar."],
+      ["Loja com entrega automática", "Checkout com PIX dentro do site e entrega direto no jogo, mesmo para quem está offline. Cada compra guarda a linha do tempo e o valor antes e depois da entrega, com tratamento de estorno e chargeback."],
+      ["Bot do Discord sem biblioteca", "REST e gateway escritos direto sobre fetch e WebSocket, rodando dentro do servidor do jogo: prova de entrada com correção automática, chamados com transcrição, cargos sincronizados e fila que respeita os limites da API."],
+      ["Aplicativo desktop em Rust", "App Windows em Tauri 2 para verificação de jogadores, com aceite explícito: relatório do computador e transmissão de tela e voz por WebRTC para o painel, com análise do relatório por IA quando a equipe pede."],
+      ["Testes automáticos de interface", "Um motor em Node sobe uma cidade isolada, abre as telas num Chrome headless, clica nos botões e acusa texto cortado, dado faltando, botão sem resposta e erro de código. Além dele, mais de 50 módulos têm autotestes."],
+      ["Ferramentas de arte 3D", "Pipeline em Python e Blender para casas, objetos e armas, com modelos gerados por fórmula (SDF), otimização de texturas e controle do orçamento de memória do jogo."]
+    ],
+    arch: {
+      title: "Do jogo ao painel da equipe",
+      cols: [
+        ["Pessoas", ["Jogador · FiveM", "Equipe · navegador", "Cliente da loja", "Comunidade · Discord"]],
+        ["Interfaces", ["Telas do jogo · HTML/CSS/JS", "Painel · Next.js 16", "Loja · site estático", "App desktop · Tauri 2"]],
+        ["Servidor", ["FXServer · OneSync", "80+ módulos em Lua", "Framework interno", "Bot do Discord · Node.js"]],
+        ["Dados", ["MariaDB da cidade", "Painel · Prisma 7", "Cloudflare R2", "Fila de logs em disco"]],
+        ["Integrações", ["CentralCart · PIX", "Discord API", "Claude API", "WebRTC"]]
+      ]
+    },
+    products: [
+      { name: "Loja oficial", kind: "E-commerce · PIX", desc: "Vitrine, carrinho e pagamento por PIX na própria página, com entrega automática no jogo.", stack: ["HTML", "CSS", "JavaScript", "CentralCart", "nginx", "Docker"], url: "https://novarp.com.br/", label: "novarp.com.br" },
+      { name: "Painel da equipe", kind: "Sistema interno · Web", desc: "Logs, jogadores, punições, chamados, vendas, devoluções e economia, com permissões por cargo e análise de logs por IA.", stack: ["Next.js 16", "React 19", "TypeScript", "Prisma 7", "MariaDB", "Claude API"] },
+      { name: "Nova Skins", kind: "Ferramenta interna · 3D", desc: "Lê os modelos do jogo, projeta a arte na lataria de carros e em armas, mostra a prévia 3D no navegador e gera modelos novos por script.", stack: ["Node.js", "Three.js", "Python", "Blender"] }
+    ],
+    stack: ["Lua 5.4", "FiveM", "TypeScript", "JavaScript", "Node.js 22", "Next.js 16", "React 19", "Prisma 7", "MariaDB", "Rust", "Tauri 2", "WebRTC", "Three.js", "Python", "Blender", "Discord API", "Claude API", "Cloudflare R2", "Docker", "CapRover", "GitHub Actions", "nginx"]
   },
 
   buscatea: {
@@ -74,8 +107,8 @@ window.CASES = {
   },
 
   codefique: {
-    kicker: "Prestação de serviços · IA",
-    intro: "Pela Codefique, especialista em software sob medida, atuei por 2 meses na Multiplier AI, plataforma de assistentes de IA para empresas: implementei o billing com Stripe, criei a geração de slides e de documentos com IA e cuidei de correções e da interface.",
+    kicker: "Cliente Sysko · IA",
+    intro: "Pela Sysko, prestei serviço à Codefique, especialista em software sob medida, e atuei por 2 meses na Multiplier AI, plataforma de assistentes de IA para empresas: implementei o billing com Stripe, criei a geração de slides e de documentos com IA e cuidei de correções e da interface.",
     metrics: [[2, "", "meses de atuação"], [4, "", "frentes de trabalho"]],
     did: [
       ["Billing e pagamentos", "Implementação do billing da plataforma com Stripe: planos, cobrança e todo o fluxo de pagamentos."],
